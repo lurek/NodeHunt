@@ -9,6 +9,7 @@ const { slot } = Astro.props;
 const cfg = adsConfig?.slots?.[slot];
 if (!adsConfig?.enabled || !cfg?.enabled) return;
 const codes = adsConfig?.codes ?? ({} as Record<string, string>);
+if (!codes.banner728x90?.trim() && !codes.banner320x50?.trim()) return;
 ---
 
 <div
