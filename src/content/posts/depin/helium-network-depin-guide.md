@@ -19,12 +19,12 @@ sources:
   - { label: HIP 70 Solana Migration Specification, url: https://github.com/helium/HIP/blob/main/0070-scaling-helium.md }
   - { label: Solana Foundation Ecosystem, url: https://solana.com/ }
   - { label: CoinGecko Helium Market Data, url: https://www.coingecko.com/en/coins/helium }
-relatedSlugs: [what-is-dawn-internet-depin, best-depin-projects-to-watch, what-is-grass-network]
+relatedSlugs: [what-is-dawn, how-to-research-depin-projects, what-is-grass]
 ---
 
 The Helium Network is one of the foundational pioneers of the Decentralized Physical Infrastructure Networks (DePIN) movement. Instead of relying on centralized telecommunication conglomerates to purchase billion-dollar spectrum licenses and construct expensive cell towers, Helium crowd-sources physical radio deployments to independent individuals worldwide. Hotspot hosts provide wireless coverage for Internet of Things (IoT) sensors and 5G mobile smartphones in exchange for tokenized network rewards.
 
-If you are exploring the broader decentralized hardware landscape, our overview of the [best DePIN projects to watch](/articles/best-depin-projects-to-watch/) provides ecosystem context, while our analysis of [DAWN decentralized broadband](/articles/what-is-dawn-internet-depin/) highlights how wireless mesh networks are evolving across Web3.
+If you are exploring the broader decentralized hardware landscape, our overview of the [best DePIN projects to watch](/articles/how-to-research-depin-projects/) provides ecosystem context, while our analysis of [DAWN decentralized broadband](/articles/what-is-dawn/) highlights how wireless mesh networks are evolving across Web3.
 
 <figure>
   <img src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=1600&h=900&fit=crop&auto=format&q=80" alt="Telecommunications tower with wireless transceivers against an evening sky" width="1600" height="900" loading="lazy" />
@@ -115,7 +115,7 @@ Deploying hardware requires understanding the differences in capital expenditure
   </table>
 </div>
 
-To understand how hardware verification differs from web-scraping bandwidth nodes, compare these requirements with our tutorial on [Grass Network bandwidth sharing](/articles/what-is-grass-network/).
+To understand how hardware verification differs from web-scraping bandwidth nodes, compare these requirements with our tutorial on [Grass Network bandwidth sharing](/articles/what-is-grass/).
 
 ## Pros and Cons of Operating Helium Nodes
 

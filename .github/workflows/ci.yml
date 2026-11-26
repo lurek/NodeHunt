@@ -6,23 +6,28 @@ on:
   pull_request:
 
 jobs:
-  build-and-check:
+  build-and-verify:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
-          cache: npm
+          node-version-file: '.nvmrc'
+          cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Production build + Pagefind index
+      - name: Typecheck & Astro check
+        run: npm run check
+
+      - name: Build static site & Pagefind index
+        env:
+          PUBLIC_SITE_URL: https://nodehunt.pages.dev
         run: npm run build
 
-      - name: Link and asset checks
+      - name: Verify internal links & assets
         run: npm run check:links

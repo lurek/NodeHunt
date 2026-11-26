@@ -21,7 +21,7 @@ seo:
 sources:
   - { label: 'io.net Official Documentation', url: 'https://docs.io.net/' }
   - { label: 'Ray Distributed Computing Framework', url: 'https://docs.ray.io/' }
-relatedSlugs: [akash-network-cloud-compute-guide, decentralized-ai-compute-nodes, best-depin-projects]
+relatedSlugs: [akash-network-cloud-compute-guide, decentralized-ai-compute-nodes, how-to-research-depin-projects]
 ---
 
 The explosion of generative AI models, large language model (LLM) fine-tuning, and diffusion pipelines has triggered an unprecedented global shortage of high-performance GPUs. Traditional hyperscalers like AWS and Azure frequently subject AI startups to multi-month waitlists and premium on-demand pricing. **io.net** directly challenges this bottleneck by building a decentralized physical infrastructure network (DePIN) that aggregates underutilized GPUs from independent data centers, crypto miners, and enterprise hardware farms into coordinated machine learning clusters.
@@ -30,7 +30,7 @@ Operating as an **IO Worker** allows hardware owners to monetize idle compute ca
 
 In this comprehensive technical manual, we break down how io.net coordinates distributed compute through the Ray framework, outline exact hardware requirements, and provide step-by-step instructions to deploy and secure your IO Worker node.
 
-Before setting up high-performance GPU nodes, review our analysis of [decentralized AI compute trends](/articles/decentralized-ai-compute-nodes/) and our comparison of the [best DePIN infrastructure projects](/articles/best-depin-projects/).
+Before setting up high-performance GPU nodes, review our analysis of [decentralized AI compute trends](/articles/decentralized-ai-compute-nodes/) and our comparison of the [best DePIN infrastructure projects](/articles/how-to-research-depin-projects/).
 
 ## Architectural Overview: How io.net Clusters Distributed GPUs
 

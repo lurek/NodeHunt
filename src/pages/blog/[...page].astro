@@ -3,13 +3,77 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import ArticleCard from '@/components/cards/ArticleCard.astro';
 import Pagination from '@/components/layout/Pagination.astro';
 import InlineArticleAd from '@/components/ads/InlineArticleAd.astro';
-import { getPublishedSummaries } from '@/utils/content';
+import { getPublishedSummaries, getTaxonomyLookup, type CategorySummary } from '@/utils/content';
 import { siteConfig } from '@/config/site';
 import type { PaginateFunction } from 'astro';
+
 export async function getStaticPaths({ paginate }: { paginate: PaginateFunction }) {
-  return paginate(await getPublishedSummaries(), { pageSize: siteConfig.postsPerPage });
+  const taxonomy = await getTaxonomyLookup();
+  const summaries = await getPublishedSummaries(taxonomy);
+  const activeCategorySlugs = new Set(summaries.map((s) => s.category.slug));
+  const categories = [...taxonomy.categories.values()].filter((c) => activeCategorySlugs.has(c.slug));
+  return paginate(summaries, { pageSize: siteConfig.postsPerPage, props: { categories } });
 }
-const { page } = Astro.props;
+
+interface Props {
+  page: {
+    data: Awaited<ReturnType<typeof getPublishedSummaries>>;
+    currentPage: number;
+    lastPage: number;
+  };
+  categories: CategorySummary[];
+}
+
+const { page, categories } = Astro.props;
+const siteBase = Astro.site?.toString() || siteConfig.url;
+const pageUrl = new URL(Astro.url.pathname, siteBase).toString();
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: page.currentPage > 1 ? `NodeHunt Blog – Page ${page.currentPage}` : 'NodeHunt Blog',
+      description: 'Research-led articles about Web3 infrastructure, DePIN, nodes, wallets, and security.',
+      url: pageUrl,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: siteBase },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: new URL('/blog/', siteBase).toString() },
+      ],
+    },
+  ],
+};
 ---
-<BaseLayout title={page.currentPage > 1 ? `Blog – Page ${page.currentPage}` : 'Blog'} description="Research-led articles about Web3 infrastructure, DePIN, nodes, wallets, and security."><section class="container archive"><p class="eyebrow">The research archive</p><h1>NodeHunt Blog</h1><p>Guides and analysis designed to help you ask better questions about Web3 infrastructure.</p><div class="grid">{page.data.map((post) => <ArticleCard {post} />)}</div><InlineArticleAd /><Pagination current={page.currentPage} total={page.lastPage} base="/blog/" /></section></BaseLayout>
-<style>.archive{padding:4rem 0}.archive h1{margin:.2rem 0;font:800 clamp(2.5rem,5vw,4rem)/1 var(--font-display)}.archive>p:not(.eyebrow){max-width:43rem;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem}@media(max-width:780px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:520px){.grid{grid-template-columns:1fr}}</style>
+<BaseLayout
+  title={page.currentPage > 1 ? `Blog – Page ${page.currentPage}` : 'Blog'}
+  description="Research-led articles about Web3 infrastructure, DePIN, nodes, wallets, and security."
+  {jsonLd}
+>
+  <section class="container archive">
+    <p class="eyebrow">The research archive</p>
+    <h1>NodeHunt Blog</h1>
+    <p>Guides and analysis designed to help you ask better questions about Web3 infrastructure.</p>
+    {categories.length > 0 && (
+      <nav class="topic-pills" aria-label="Filter by category">
+        <a href="/blog/" class="pill active">All topics</a>
+        {categories.map((cat) => <a href={cat.url} class="pill">{cat.name}</a>)}
+      </nav>
+    )}
+    <div class="grid">{page.data.map((post) => <ArticleCard {post} />)}</div>
+    <InlineArticleAd />
+    <Pagination current={page.currentPage} total={page.lastPage} base="/blog/" />
+  </section>
+</BaseLayout>
+<style>
+  .archive{padding:4rem 0}
+  .archive h1{margin:.2rem 0;font:800 clamp(2.5rem,5vw,4rem)/1 var(--font-display)}
+  .archive>p:not(.eyebrow){max-width:43rem;color:var(--muted)}
+  .topic-pills{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.5rem}
+  .pill{display:inline-flex;align-items:center;min-height:2.25rem;padding:.35rem .85rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-size:.84rem;font-weight:700;text-decoration:none;transition:border-color .15s ease,color .15s ease}
+  .pill:hover,.pill.active{border-color:var(--accent);color:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem}
+  @media(max-width:780px){.grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}}
+</style>

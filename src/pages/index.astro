@@ -5,16 +5,35 @@ import SearchBox from '@/components/search/SearchBox.astro';
 import Pagination from '@/components/layout/Pagination.astro';
 import InlineArticleAd from '@/components/ads/InlineArticleAd.astro';
 import BottomBannerAd from '@/components/ads/BottomBannerAd.astro';
-import NewsletterForm from '@/components/newsletter/NewsletterForm';
-import { getPublishedSummaries } from '@/utils/content';
+import { getPublishedSummaries, getTaxonomyLookup } from '@/utils/content';
 import { siteConfig } from '@/config/site';
 
-const allPosts = await getPublishedSummaries();
+const taxonomy = await getTaxonomyLookup();
+const allPosts = await getPublishedSummaries(taxonomy);
 const featured = allPosts.filter((post) => post.featured).slice(0, 1)[0];
 const latest = allPosts.filter((post) => post !== featured).slice(0, siteConfig.homePostsPerPage);
 const trending = [...allPosts].sort((a, b) => (b.trendingScore ?? 0) - (a.trendingScore ?? 0)).slice(0, 3);
+const activeCategorySlugs = new Set(allPosts.map((p) => p.category.slug));
+const categories = [...taxonomy.categories.values()].filter((c) => activeCategorySlugs.has(c.slug));
 const totalPages = Math.max(1, Math.ceil(allPosts.length / siteConfig.homePostsPerPage));
-const jsonLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'NodeHunt', url: Astro.site?.toString(), description: 'Research-led Web3 infrastructure guides and analysis.' };
+const siteBase = Astro.site?.toString() || siteConfig.url;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: siteConfig.name,
+      url: siteBase,
+      description: siteConfig.description,
+    },
+    {
+      '@type': 'Organization',
+      name: siteConfig.name,
+      url: siteBase,
+      logo: new URL('/favicon.svg', siteBase).toString(),
+    },
+  ],
+};
 ---
 <BaseLayout description="Research-led guides and analysis for Web3 nodes, DePIN, crypto infrastructure, wallet security, and AI x blockchain." {jsonLd}>
   <section class="hero container">
@@ -22,18 +41,31 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'No
     <h1>Infrastructure moves fast.<br /><em>Understand it first.</em></h1>
     <p>NodeHunt explains nodes, DePIN, wallet safety, and AI x blockchain with practical context—not empty promises.</p>
     <div class="hero-search"><SearchBox id="home" placeholder="Search guides, networks, and security topics" /></div>
+    {categories.length > 0 && (
+      <nav class="hero-topics" aria-label="Browse topic hubs">
+        {categories.map((cat) => <a href={cat.url} class="topic-pill">{cat.name}</a>)}
+      </nav>
+    )}
   </section>
-  {featured && <section class="container section"><div class="section-head"><p class="eyebrow">Featured briefing</p><a href="/blog/">Browse all articles →</a></div><ArticleCard post={featured} variant="featured" /></section>}
+  {featured && (
+    <section class="container section">
+      <div class="section-head"><p class="eyebrow">Featured briefing</p><a href="/blog/">Browse all articles →</a></div>
+      <ArticleCard post={featured} variant="featured" />
+    </section>
+  )}
   <InlineArticleAd />
-  <section class="container section"><div class="section-head"><div><p class="eyebrow">Recent updates</p><h2>Signal, without the noise.</h2></div></div><div class="grid">{latest.map((post) => <ArticleCard {post} />)}</div></section>
+  <section class="container section">
+    <div class="section-head"><div><p class="eyebrow">Recent updates</p><h2>Signal, without the noise.</h2></div><a href="/blog/">All {allPosts.length} guides →</a></div>
+    <div class="grid">{latest.map((post) => <ArticleCard {post} />)}</div>
+  </section>
   {totalPages > 1 && <section class="container"><Pagination current={1} total={totalPages} base="/" /></section>}
-  
+
   <section class="container section">
     <div class="calc-promo surface">
       <div class="calc-promo-info">
         <p class="eyebrow">Interactive Simulator</p>
         <h2>Model your hardware &amp; DePIN yields.</h2>
-        <p>Estimate power draw, electricity overhead, and protocol rewards across leading decentralized compute and bandwidth networks.</p>
+        <p>Estimate power draw, utilization, electricity overhead, and payback horizons across leading decentralized compute and bandwidth networks.</p>
         <a href="/calculator/" class="btn-calc">Launch Node Calculator →</a>
       </div>
       <div class="calc-promo-stats">
@@ -45,30 +77,61 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'No
   </section>
 
   <BottomBannerAd />
-  <section class="container split section"><div><p class="eyebrow">Trending research</p><h2>Start with the fundamentals.</h2><p class="muted">Clear operating models, security trade-offs, and direct paths to primary sources.</p></div><ol>{trending.map((post, index) => <li><span>0{index + 1}</span><a href={post.url}>{post.title}</a></li>)}</ol></section>
-  <section class="container newsletter surface">
-    <div class="newsletter-content">
-      <p class="eyebrow">NodeHunt Dispatch</p>
-      <h2>One thoughtful infrastructure read at a time.</h2>
-      <p>Receive unbiased technical analysis on Web3 nodes, DePIN developments, and protocol security straight to your inbox.</p>
-      <NewsletterForm client:load />
-      <div class="rss-link-wrap">
-        <span>Prefer feeds?</span> <a href="/rss.xml">Subscribe by RSS →</a>
+  <section class="container split section">
+    <div>
+      <p class="eyebrow">Trending research</p>
+      <h2>Start with the fundamentals.</h2>
+      <p class="muted">Clear operating models, security trade-offs, and direct paths to primary sources.</p>
+    </div>
+    <ol>{trending.map((post, index) => <li><span>0{index + 1}</span><a href={post.url}>{post.title}</a></li>)}</ol>
+  </section>
+
+  <section class="container feed-card surface">
+    <div class="feed-content">
+      <p class="eyebrow">Open Syndicate Feed</p>
+      <h2>Follow NodeHunt without algorithms or trackers.</h2>
+      <p>Every new node guide, DePIN analysis, and security breakdown is published immediately to our standard RSS feed.</p>
+      <div class="feed-actions">
+        <a href="/rss.xml" class="btn-calc">Subscribe via RSS →</a>
+        <a href="/blog/" class="btn-secondary">Explore Archive</a>
       </div>
     </div>
   </section>
 </BaseLayout>
-<style>.hero { padding:clamp(4rem,10vw,8rem) 0 3rem; text-align:center; }.hero h1 { margin:.4rem auto 1rem; max-width:850px; font:800 clamp(2.7rem,7vw,6rem)/.98 var(--font-display); letter-spacing:-.06em; }.hero em { color:var(--accent); font-style:normal; }.hero > p:not(.eyebrow) { max-width:42rem; margin:0 auto 1.7rem; color:var(--muted); font-size:1.1rem; }.hero-search { max-width:39rem; margin:auto; }.hero-search :global(.search-box input) { padding:.95rem 1.15rem; font-size:1rem; border-radius:999px; box-shadow:0 8px 30px #00000014; }.section { margin-top:4rem; }.section-head { display:flex; align-items:end; justify-content:space-between; gap:1rem; margin-bottom:1.2rem; }.section-head h2,.split h2,.newsletter h2,.calc-promo-info h2 { margin:.2rem 0; font:800 clamp(1.8rem,4vw,2.8rem)/1.1 var(--font-display); }.section-head a { color:var(--accent); }.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }.split { display:grid; grid-template-columns:1fr 1.3fr; gap:3rem; align-items:start; }.muted,.newsletter p,.calc-promo-info p { color:var(--muted); }.split ol { display:grid; gap:.75rem; margin:0; padding:0; list-style:none; }.split li { display:grid; grid-template-columns:3rem 1fr; gap:1rem; align-items:center; padding:1rem 0; border-bottom:1px solid var(--line); }.split li span { color:var(--accent); font:800 1.1rem var(--font-display); }.split li a { font:800 1.05rem/1.3 var(--font-display); text-decoration:none; }
-.calc-promo { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:2rem; padding:clamp(2rem, 5vw, 3.5rem); background:linear-gradient(135deg, color-mix(in srgb, var(--surface) 95%, transparent), color-mix(in srgb, var(--surface-raised) 90%, transparent)); }
-.calc-promo-info { max-width:34rem; }
-.btn-calc { display:inline-block; margin-top:1rem; border-radius:.6rem; background:var(--accent); color:#062219; padding:.75rem 1.3rem; font-weight:800; text-decoration:none; transition:opacity .15s ease; }
-.btn-calc:hover { opacity:.9; }
-.calc-promo-stats { display:flex; flex-direction:column; gap:.75rem; min-width:240px; }
-.stat-badge { display:flex; justify-content:space-between; align-items:center; gap:1.25rem; padding:.8rem 1.1rem; border-radius:.6rem; background:var(--bg); border:1px solid var(--line); font-size:.9rem; }
-.stat-badge span { color:var(--muted); font-weight:600; }
-.stat-badge strong { color:var(--accent); font-weight:800; font-family:var(--font-display); }
-.newsletter { margin-top:4rem; padding:clamp(2rem,4vw,3.5rem); }
-.newsletter-content { max-width:40rem; }
-.rss-link-wrap { margin-top:1rem; font-size:.85rem; color:var(--muted); }
-.rss-link-wrap a { color:var(--accent); text-decoration:none; font-weight:700; margin-left:.35rem; }
-@media(max-width:780px){.grid{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.calc-promo{flex-direction:column;align-items:flex-start}.calc-promo-stats{width:100%}}@media(max-width:520px){.grid{grid-template-columns:1fr}}</style>
+<style>
+  .hero { padding:clamp(4rem,10vw,8rem) 0 3rem; text-align:center; }
+  .hero h1 { margin:.4rem auto 1rem; max-width:850px; font:800 clamp(2.7rem,7vw,6rem)/.98 var(--font-display); letter-spacing:-.06em; }
+  .hero em { color:var(--accent); font-style:normal; }
+  .hero > p:not(.eyebrow) { max-width:42rem; margin:0 auto 1.7rem; color:var(--muted); font-size:1.1rem; }
+  .hero-search { max-width:39rem; margin:auto; }
+  .hero-search :global(.search-box input) { padding:.95rem 1.15rem; font-size:1rem; border-radius:999px; box-shadow:0 8px 30px #00000014; }
+  .hero-topics { display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem; margin:1.35rem auto 0; max-width:48rem; }
+  .topic-pill { display:inline-flex; align-items:center; min-height:2.1rem; padding:.3rem .8rem; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--muted); font-size:.82rem; font-weight:700; text-decoration:none; transition:border-color .15s ease,color .15s ease; }
+  .topic-pill:hover { border-color:var(--accent); color:var(--accent); }
+  .section { margin-top:4rem; }
+  .section-head { display:flex; align-items:end; justify-content:space-between; gap:1rem; margin-bottom:1.2rem; }
+  .section-head h2,.split h2,.feed-content h2,.calc-promo-info h2 { margin:.2rem 0; font:800 clamp(1.8rem,4vw,2.8rem)/1.1 var(--font-display); }
+  .section-head a { color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+  .split { display:grid; grid-template-columns:1fr 1.3fr; gap:3rem; align-items:start; }
+  .muted,.feed-content p,.calc-promo-info p { color:var(--muted); }
+  .split ol { display:grid; gap:.75rem; margin:0; padding:0; list-style:none; }
+  .split li { display:grid; grid-template-columns:3rem 1fr; gap:1rem; align-items:center; padding:1rem 0; border-bottom:1px solid var(--line); }
+  .split li span { color:var(--accent); font:800 1.1rem var(--font-display); }
+  .split li a { font:800 1.05rem/1.3 var(--font-display); text-decoration:none; }
+  .calc-promo { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:2rem; padding:clamp(2rem, 5vw, 3.5rem); background:linear-gradient(135deg, color-mix(in srgb, var(--surface) 95%, transparent), color-mix(in srgb, var(--surface-raised) 90%, transparent)); }
+  .calc-promo-info { max-width:34rem; }
+  .btn-calc { display:inline-block; margin-top:1rem; border-radius:.6rem; background:var(--accent); color:#062219; padding:.75rem 1.3rem; font-weight:800; text-decoration:none; transition:opacity .15s ease; }
+  .btn-calc:hover { opacity:.9; color:#062219; }
+  .btn-secondary { display:inline-block; margin-top:1rem; border-radius:.6rem; border:1px solid var(--line); background:var(--bg); color:var(--text); padding:.75rem 1.3rem; font-weight:700; text-decoration:none; transition:border-color .15s ease; }
+  .btn-secondary:hover { border-color:var(--accent); color:var(--accent); }
+  .calc-promo-stats { display:flex; flex-direction:column; gap:.75rem; min-width:240px; }
+  .stat-badge { display:flex; justify-content:space-between; align-items:center; gap:1.25rem; padding:.8rem 1.1rem; border-radius:.6rem; background:var(--bg); border:1px solid var(--line); font-size:.9rem; }
+  .stat-badge span { color:var(--muted); font-weight:600; }
+  .stat-badge strong { color:var(--accent); font-weight:800; font-family:var(--font-display); }
+  .feed-card { margin-top:4rem; padding:clamp(2rem,4vw,3.5rem); }
+  .feed-content { max-width:42rem; }
+  .feed-actions { display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; }
+  @media(max-width:780px){.grid{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.calc-promo{flex-direction:column;align-items:flex-start}.calc-promo-stats{width:100%}}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}}
+</style>

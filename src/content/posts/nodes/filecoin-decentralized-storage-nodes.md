@@ -133,6 +133,6 @@ To bridge this gap, modern Web3 infrastructure employs hybrid caching architectu
 
 Decentralized storage is one of the most mature pillars in Web3 infrastructure, replacing corporate trust with verifiable mathematical proofs. While running a storage provider requires serious enterprise hardware and rigorous uptime monitoring, understanding its underlying cryptographic mechanics—from content-addressed CIDs to zero-knowledge spacetime proofs—is essential for any engineer navigating Web3 and DePIN networks.
 
-For more infrastructure tutorials, check out our guide to [Solana validator hardware](/articles/solana-validator-guide/) and our walkthrough of [Ethereum validator staking](/articles/ethereum-validator-staking-guide/).
+For more infrastructure tutorials, check out our guide to [Solana validator hardware](/articles/solana-validator-guide/) and our walkthrough of [Ethereum validator staking](/articles/how-to-run-an-ethereum-validator-guide/).
 
 *This article is for educational purposes only and should not be considered financial or investment advice. Always conduct your own research (DYOR) before investing in cryptocurrencies or deploying hardware infrastructure.*

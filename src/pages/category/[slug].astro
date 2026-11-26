@@ -3,7 +3,10 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import ArticleCard from '@/components/cards/ArticleCard.astro';
 import BottomBannerAd from '@/components/ads/BottomBannerAd.astro';
 import { getPublishedSummaries, getTaxonomyLookup, humanize, type PostSummary } from '@/utils/content';
-interface Props { posts: PostSummary[]; name: string; description?: string; }
+import { siteConfig } from '@/config/site';
+
+interface Props { posts: PostSummary[]; name: string; slug: string; description?: string; }
+
 export async function getStaticPaths() {
   const taxonomy = await getTaxonomyLookup();
   const summaries = await getPublishedSummaries(taxonomy);
@@ -13,10 +16,49 @@ export async function getStaticPaths() {
     props: {
       posts: summaries.filter((summary) => summary.category.slug === slug),
       name: taxonomy.categories.get(slug)?.name ?? humanize(slug),
+      slug,
       description: taxonomy.categories.get(slug)?.description,
     },
   }));
 }
-const { posts, name, description } = Astro.props;
+
+const { posts, name, slug, description } = Astro.props;
+const siteBase = Astro.site?.toString() || siteConfig.url;
+const pageUrl = new URL(`/category/${slug}/`, siteBase).toString();
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name,
+      description: description ?? `Research-led ${name} guides and analysis on NodeHunt.`,
+      url: pageUrl,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: siteBase },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: new URL('/blog/', siteBase).toString() },
+        { '@type': 'ListItem', position: 3, name, item: pageUrl },
+      ],
+    },
+  ],
+};
 ---
-<BaseLayout title={name} description={description}><section class="container archive"><p class="eyebrow">Category</p><h1>{name}</h1>{description && <p class="archive-desc">{description}</p>}<div class="grid">{posts.map((post) => <ArticleCard {post} />)}</div><BottomBannerAd /></section></BaseLayout><style>.archive{padding:4rem 0}.archive h1{text-transform:capitalize;font:800 clamp(2.5rem,5vw,4rem)/1 var(--font-display)}.archive-desc{max-width:43rem;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem}@media(max-width:700px){.grid{grid-template-columns:1fr}}</style>
+<BaseLayout title={name} description={description ?? `Research-led ${name} guides and analysis on NodeHunt.`} {jsonLd}>
+  <section class="container archive">
+    <p class="eyebrow">Category</p>
+    <h1>{name}</h1>
+    {description && <p class="archive-desc">{description}</p>}
+    <div class="grid">{posts.map((post) => <ArticleCard {post} />)}</div>
+    <BottomBannerAd />
+  </section>
+</BaseLayout>
+<style>
+  .archive{padding:4rem 0}
+  .archive h1{text-transform:capitalize;font:800 clamp(2.5rem,5vw,4rem)/1 var(--font-display)}
+  .archive-desc{max-width:43rem;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem}
+  @media(max-width:780px){.grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}}
+</style>

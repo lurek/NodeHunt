@@ -19,12 +19,12 @@ sources:
   - { label: Lighthouse Consensus Documentation, url: https://lighthouse-book.sigmaprime.io/ }
   - { label: Nethermind Execution Client Docs, url: https://docs.nethermind.io/ }
   - { label: EIP-7870 Validator Hardware Recommendations, url: https://eips.ethereum.org/EIPS/eip-7870 }
-relatedSlugs: [solana-validator-requirements-guide, beginners-guide-to-running-nodes, web3-infrastructure-explained]
+relatedSlugs: [solana-validator-guide, beginners-guide-to-running-nodes, web3-infrastructure-explained]
 ---
 
 Solo staking is the gold standard of Ethereum participation. By depositing 32 ETH and running your own validator node from home or a dedicated bare-metal server, you achieve complete cryptographic self-sovereignty, eliminate counterparty risk, and earn native protocol issuance, transaction priority tips, and MEV rewards directly from the chain.
 
-Unlike operating high-frequency validator clusters on alternative Layer-1 networks like we explore in our [Solana validator requirements guide](/articles/solana-validator-requirements-guide/), Ethereum Proof-of-Stake is engineered specifically to be accessible on consumer-grade hardware. This tutorial walks you through every technical phase of setting up a production-ready Ethereum validator.
+Unlike operating high-frequency validator clusters on alternative Layer-1 networks like we explore in our [Solana validator requirements guide](/articles/solana-validator-guide/), Ethereum Proof-of-Stake is engineered specifically to be accessible on consumer-grade hardware. This tutorial walks you through every technical phase of setting up a production-ready Ethereum validator.
 
 <figure>
   <img src="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=1600&h=900&fit=crop&auto=format&q=80" alt="Decentralized network nodes connecting over cryptographic ledgers" width="1600" height="900" loading="lazy" />

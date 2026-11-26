@@ -16,12 +16,12 @@ editorPick: true
 trendingScore: 88
 seo: { noindex: false }
 sources: [{ label: Bittensor documentation, url: https://docs.bittensor.com/ }, { label: Render Network infrastructure, url: https://render.x.io/ }]
-relatedSlugs: [ai-crypto-trends, web3-infrastructure-explained]
+relatedSlugs: [ai-crypto-infrastructure-trends, web3-infrastructure-explained]
 ---
 
 The convergence of artificial intelligence and Web3 has introduced a new paradigm in distributed computing: decentralized AI compute nodes. Rather than relying entirely on centralized hyperscalers like AWS or Azure, networks such as Bittensor, Akash, Render, and io.net allow node operators to supply GPU compute cycles for machine learning inference, fine-tuning, and model evaluation.
 
-If you are new to the intersection of artificial intelligence and blockchain, review our primer on [AI and crypto trends](/articles/ai-crypto-trends/), or consult our [DePIN project evaluation guide](/articles/best-depin-projects/) for network economics.
+If you are new to the intersection of artificial intelligence and blockchain, review our primer on [AI and crypto trends](/articles/ai-crypto-infrastructure-trends/), or consult our [DePIN project evaluation guide](/articles/how-to-research-depin-projects/) for network economics.
 
 <figure>
   <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1600&h=900&fit=crop&auto=format&q=80" alt="Global distributed network nodes and connected glowing data links" width="1600" height="900" loading="lazy" />

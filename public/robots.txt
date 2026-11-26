@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
 Disallow: /search/
 
-Sitemap: https://nodehunt.example/sitemap-index.xml
+Sitemap: https://nodehunt.pages.dev/sitemap-index.xml

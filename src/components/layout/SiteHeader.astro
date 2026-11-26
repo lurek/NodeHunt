@@ -22,14 +22,36 @@ const path = Astro.url.pathname;
 <script>
   const root = document.documentElement;
   const button = document.querySelector<HTMLButtonElement>('.theme-toggle');
-  const saved = localStorage.getItem('nodehunt-theme');
-  if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
   const update = () => button?.setAttribute('aria-pressed', String(root.dataset.theme === 'light'));
   update();
-  button?.addEventListener('click', () => { root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'; localStorage.setItem('nodehunt-theme', root.dataset.theme); update(); });
+  button?.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    localStorage.setItem('nodehunt-theme', root.dataset.theme);
+    update();
+  });
+
+  let searchScriptLoaded = false;
+  const ensureSearchScript = () => {
+    if (searchScriptLoaded || document.querySelector('script[src="/pagefind-search.js"]')) {
+      searchScriptLoaded = true;
+      return;
+    }
+    searchScriptLoaded = true;
+    const s = document.createElement('script');
+    s.src = '/pagefind-search.js';
+    s.defer = true;
+    document.body.appendChild(s);
+  };
+
+  document.querySelectorAll('[data-search-box] input[type="search"]').forEach((el) => {
+    el.addEventListener('focus', ensureSearchScript, { once: true });
+    el.addEventListener('input', ensureSearchScript, { once: true });
+  });
+
   const searchToggle = document.querySelector<HTMLButtonElement>('[data-search-toggle]');
   const searchPanel = document.querySelector<HTMLElement>('#header-search-panel');
   const openPanel = () => {
+    ensureSearchScript();
     searchPanel?.removeAttribute('hidden');
     searchToggle?.setAttribute('aria-expanded', 'true');
     searchPanel?.querySelector('input')?.focus();

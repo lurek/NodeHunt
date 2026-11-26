@@ -1,12 +1,18 @@
 import React, { useState, useId } from 'react';
 
+interface ProtocolLink {
+  label: string;
+  href: string;
+}
+
 interface HardwareProfile {
   id: string;
   name: string;
   category: 'GPU Enterprise' | 'GPU Consumer' | 'Apple Silicon' | 'Edge / Bandwidth';
   powerWatts: number;
   monthlyRevenueEst: number;
-  protocols: string[];
+  defaultHardwareCost: number;
+  protocols: ProtocolLink[];
   recommendation: string;
 }
 
@@ -17,7 +23,11 @@ const HARDWARE_PRESETS: HardwareProfile[] = [
     category: 'GPU Enterprise',
     powerWatts: 700,
     monthlyRevenueEst: 850,
-    protocols: ['io.net', 'Akash Network'],
+    defaultHardwareCost: 28000,
+    protocols: [
+      { label: 'io.net', href: '/articles/io-net-gpu-worker-setup-guide/' },
+      { label: 'Akash Network', href: '/articles/akash-network-cloud-compute-guide/' },
+    ],
     recommendation: 'Prime candidate for foundation model training and high-tier Ray clusters.',
   },
   {
@@ -26,7 +36,11 @@ const HARDWARE_PRESETS: HardwareProfile[] = [
     category: 'GPU Enterprise',
     powerWatts: 300,
     monthlyRevenueEst: 420,
-    protocols: ['io.net', 'Akash Network'],
+    defaultHardwareCost: 11500,
+    protocols: [
+      { label: 'io.net', href: '/articles/io-net-gpu-worker-setup-guide/' },
+      { label: 'Akash Network', href: '/articles/akash-network-cloud-compute-guide/' },
+    ],
     recommendation: 'Optimal for mid-tier enterprise LLM fine-tuning and batch inference.',
   },
   {
@@ -35,8 +49,14 @@ const HARDWARE_PRESETS: HardwareProfile[] = [
     category: 'GPU Consumer',
     powerWatts: 380,
     monthlyRevenueEst: 110,
-    protocols: ['io.net', 'Bittensor (SN1/SN19)', 'Akash'],
-    recommendation: 'The gold standard for consumer AI inference and quantized LLM serving.',
+    defaultHardwareCost: 1850,
+    protocols: [
+      { label: 'io.net', href: '/articles/io-net-gpu-worker-setup-guide/' },
+      { label: 'Bittensor (SN1/SN19)', href: '/articles/bittensor-tao-subnets-node-architecture/' },
+      { label: 'Akash', href: '/articles/akash-network-cloud-compute-guide/' },
+      { label: 'Livepeer AI', href: '/articles/livepeer-orchestrator-node-video-ai-guide/' },
+    ],
+    recommendation: 'The gold standard for consumer AI inference, quantized LLM serving, and SDXL pipelines.',
   },
   {
     id: 'rtx3080',
@@ -44,8 +64,12 @@ const HARDWARE_PRESETS: HardwareProfile[] = [
     category: 'GPU Consumer',
     powerWatts: 320,
     monthlyRevenueEst: 38,
-    protocols: ['io.net (Inference)', 'Livepeer Transcoding'],
-    recommendation: 'Solid for video transcoding pipelines and lightweight inference tasks.',
+    defaultHardwareCost: 480,
+    protocols: [
+      { label: 'io.net (Inference)', href: '/articles/io-net-gpu-worker-setup-guide/' },
+      { label: 'Livepeer Transcoding', href: '/articles/livepeer-orchestrator-node-video-ai-guide/' },
+    ],
+    recommendation: 'Solid for NVENC video transcoding pipelines and lightweight inference tasks.',
   },
   {
     id: 'm3max',
@@ -53,7 +77,10 @@ const HARDWARE_PRESETS: HardwareProfile[] = [
     category: 'Apple Silicon',
     powerWatts: 65,
     monthlyRevenueEst: 45,
-    protocols: ['io.net (Apple Silicon Pool)'],
+    defaultHardwareCost: 3400,
+    protocols: [
+      { label: 'io.net (Apple Silicon Pool)', href: '/articles/io-net-gpu-worker-setup-guide/' },
+    ],
     recommendation: 'High unified memory allows serving 70B quantized models at ultra-low power.',
   },
   {
@@ -62,8 +89,14 @@ const HARDWARE_PRESETS: HardwareProfile[] = [
     category: 'Edge / Bandwidth',
     powerWatts: 12,
     monthlyRevenueEst: 25,
-    protocols: ['Grass', 'Dawn Internet', 'Nodepay', 'Gradient'],
-    recommendation: 'Extreme energy efficiency (<$1.50/mo electricity) for 24/7 bandwidth farming.',
+    defaultHardwareCost: 180,
+    protocols: [
+      { label: 'Grass', href: '/articles/what-is-grass/' },
+      { label: 'Dawn Internet', href: '/articles/what-is-dawn/' },
+      { label: 'Nodepay', href: '/articles/nodepay-tutorial/' },
+      { label: 'Gradient', href: '/articles/gradient-guide/' },
+    ],
+    recommendation: 'Extreme energy efficiency (<$1.50/mo electricity) for 24/7 bandwidth participation.',
   },
 ];
 
@@ -72,21 +105,35 @@ export default function NodeYieldCalculator() {
   const [quantity, setQuantity] = useState<number>(1);
   const [kwhCost, setKwhCost] = useState<number>(0.12);
   const [uptimeHours, setUptimeHours] = useState<number>(24);
+  const [utilizationPct, setUtilizationPct] = useState<number>(75);
+  const [hardwareCost, setHardwareCost] = useState<number>(1850);
 
   const hardwareSelectId = useId();
   const quantityInputId = useId();
   const electricityInputId = useId();
+  const hardwareCostId = useId();
   const uptimeInputId = useId();
+  const utilizationInputId = useId();
 
   const hardware = HARDWARE_PRESETS.find((h) => h.id === selectedId) || HARDWARE_PRESETS[2];
+
+  const handlePresetChange = (id: string) => {
+    setSelectedId(id);
+    const next = HARDWARE_PRESETS.find((h) => h.id === id);
+    if (next) setHardwareCost(next.defaultHardwareCost);
+  };
 
   // Calculations
   const hoursPerMonth = (uptimeHours * 365) / 12;
   const monthlyKwh = (hardware.powerWatts * quantity * hoursPerMonth) / 1000;
   const monthlyElectricCost = monthlyKwh * kwhCost;
   const uptimeFactor = uptimeHours / 24;
-  const grossMonthlyYield = hardware.monthlyRevenueEst * quantity * uptimeFactor;
+  const utilizationFactor = utilizationPct / 100;
+  const grossMonthlyYield = hardware.monthlyRevenueEst * quantity * uptimeFactor * utilizationFactor;
   const netMonthlyProfit = grossMonthlyYield - monthlyElectricCost;
+  const annualNetProfit = netMonthlyProfit * 12;
+  const totalCapex = hardwareCost * quantity;
+  const paybackMonths = netMonthlyProfit > 0 && totalCapex > 0 ? totalCapex / netMonthlyProfit : null;
   const efficiencyRatio = monthlyElectricCost > 0 ? (grossMonthlyYield / monthlyElectricCost).toFixed(1) : '∞';
 
   return (
@@ -112,7 +159,7 @@ export default function NodeYieldCalculator() {
             <select
               id={hardwareSelectId}
               value={selectedId}
-              onChange={(e) => setSelectedId(e.target.value)}
+              onChange={(e) => handlePresetChange(e.target.value)}
               style={{
                 width: '100%',
                 padding: '.75rem .9rem',
@@ -121,7 +168,7 @@ export default function NodeYieldCalculator() {
                 background: 'var(--bg)',
                 color: 'var(--text)',
                 fontSize: '.95rem',
-                cursor: 'pointer'
+                cursor: 'pointer',
               }}
             >
               {HARDWARE_PRESETS.map((h) => (
@@ -132,10 +179,10 @@ export default function NodeYieldCalculator() {
             </select>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '.75rem' }}>
             <div>
-              <label htmlFor={quantityInputId} style={{ display: 'block', fontSize: '.85rem', fontWeight: 700, marginBottom: '.4rem', color: 'var(--muted)' }}>
-                Units / Nodes
+              <label htmlFor={quantityInputId} style={{ display: 'block', fontSize: '.82rem', fontWeight: 700, marginBottom: '.4rem', color: 'var(--muted)' }}>
+                Units
               </label>
               <input
                 id={quantityInputId}
@@ -146,17 +193,17 @@ export default function NodeYieldCalculator() {
                 onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
                 style={{
                   width: '100%',
-                  padding: '.7rem .9rem',
+                  padding: '.7rem .8rem',
                   borderRadius: '.6rem',
                   border: '1px solid var(--line)',
                   background: 'var(--bg)',
                   color: 'var(--text)',
-                  fontSize: '.95rem'
+                  fontSize: '.95rem',
                 }}
               />
             </div>
             <div>
-              <label htmlFor={electricityInputId} style={{ display: 'block', fontSize: '.85rem', fontWeight: 700, marginBottom: '.4rem', color: 'var(--muted)' }}>
+              <label htmlFor={electricityInputId} style={{ display: 'block', fontSize: '.82rem', fontWeight: 700, marginBottom: '.4rem', color: 'var(--muted)' }}>
                 Electric ($/kWh)
               </label>
               <input
@@ -168,12 +215,34 @@ export default function NodeYieldCalculator() {
                 onChange={(e) => setKwhCost(Math.max(0, parseFloat(e.target.value) || 0))}
                 style={{
                   width: '100%',
-                  padding: '.7rem .9rem',
+                  padding: '.7rem .8rem',
                   borderRadius: '.6rem',
                   border: '1px solid var(--line)',
                   background: 'var(--bg)',
                   color: 'var(--text)',
-                  fontSize: '.95rem'
+                  fontSize: '.95rem',
+                }}
+              />
+            </div>
+            <div>
+              <label htmlFor={hardwareCostId} style={{ display: 'block', fontSize: '.82rem', fontWeight: 700, marginBottom: '.4rem', color: 'var(--muted)' }}>
+                CapEx ($/unit)
+              </label>
+              <input
+                id={hardwareCostId}
+                type="number"
+                step="50"
+                min={0}
+                value={hardwareCost}
+                onChange={(e) => setHardwareCost(Math.max(0, parseFloat(e.target.value) || 0))}
+                style={{
+                  width: '100%',
+                  padding: '.7rem .8rem',
+                  borderRadius: '.6rem',
+                  border: '1px solid var(--line)',
+                  background: 'var(--bg)',
+                  color: 'var(--text)',
+                  fontSize: '.95rem',
                 }}
               />
             </div>
@@ -196,13 +265,43 @@ export default function NodeYieldCalculator() {
             />
           </div>
 
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '.85rem', fontWeight: 700, marginBottom: '.4rem' }}>
+              <label htmlFor={utilizationInputId} style={{ color: 'var(--muted)' }}>Active Job Utilization</label>
+              <span style={{ color: 'var(--accent)' }}>{utilizationPct}%</span>
+            </div>
+            <input
+              id={utilizationInputId}
+              type="range"
+              min={10}
+              max={100}
+              step={5}
+              value={utilizationPct}
+              onChange={(e) => setUtilizationPct(parseInt(e.target.value))}
+              style={{ width: '100%', accentColor: 'var(--accent)' }}
+            />
+          </div>
+
           <div style={{ padding: '1rem', borderRadius: '.6rem', background: 'var(--surface-raised)', border: '1px solid var(--line)' }}>
-            <div style={{ fontSize: '.8rem', color: 'var(--muted)', marginBottom: '.3rem' }}>RECOMMENDED PROTOCOLS:</div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.4rem', marginBottom: '.75rem' }}>
+            <div style={{ fontSize: '.8rem', color: 'var(--muted)', marginBottom: '.4rem' }}>MATCHING PROTOCOL GUIDES:</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.45rem', marginBottom: '.75rem' }}>
               {hardware.protocols.map((p) => (
-                <span key={p} style={{ padding: '.2rem .6rem', borderRadius: '.4rem', background: 'var(--bg)', color: 'var(--accent)', fontSize: '.8rem', fontWeight: 700 }}>
-                  {p}
-                </span>
+                <a
+                  key={p.label}
+                  href={p.href}
+                  style={{
+                    padding: '.25rem .65rem',
+                    borderRadius: '.4rem',
+                    background: 'var(--bg)',
+                    border: '1px solid var(--line)',
+                    color: 'var(--accent)',
+                    fontSize: '.8rem',
+                    fontWeight: 700,
+                    textDecoration: 'none',
+                  }}
+                >
+                  {p.label} →
+                </a>
               ))}
             </div>
             <p style={{ margin: 0, fontSize: '.85rem', color: 'var(--muted)', lineHeight: 1.45 }}>{hardware.recommendation}</p>
@@ -213,35 +312,39 @@ export default function NodeYieldCalculator() {
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: 'var(--bg)', borderRadius: '1rem', padding: '1.5rem', border: '1px solid var(--line)' }}>
           <div>
             <div style={{ fontSize: '.75rem', textTransform: 'uppercase', letterSpacing: '.1em', color: 'var(--muted)', fontWeight: 800 }}>ESTIMATED MONTHLY NET VALUE</div>
-            <div style={{ font: '900 clamp(2.4rem, 5vw, 3.2rem)/1.1 var(--font-display)', color: netMonthlyProfit >= 0 ? 'var(--accent)' : 'var(--danger)', margin: '.5rem 0 1rem' }}>
+            <div style={{ font: '900 clamp(2.4rem, 5vw, 3.2rem)/1.1 var(--font-display)', color: netMonthlyProfit >= 0 ? 'var(--accent)' : 'var(--danger)', margin: '.5rem 0 .75rem' }}>
               ${netMonthlyProfit.toFixed(2)}
             </div>
             <p style={{ fontSize: '.85rem', color: 'var(--muted)', margin: 0 }}>
-              Based on network reward benchmarks minus estimated power expenses.
+              Annualized net estimate: <strong style={{ color: 'var(--text)' }}>${annualNetProfit.toFixed(0)}/yr</strong> at {utilizationPct}% utilization.
             </p>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBlock: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid var(--line)' }}>
             <div>
               <div style={{ fontSize: '.75rem', color: 'var(--muted)', fontWeight: 600 }}>EST. REWARDS</div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text)' }}>${grossMonthlyYield.toFixed(2)}</div>
+              <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text)' }}>${grossMonthlyYield.toFixed(2)}</div>
             </div>
             <div>
               <div style={{ fontSize: '.75rem', color: 'var(--muted)', fontWeight: 600 }}>ELECTRICITY COST</div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#f87171' }}>-${monthlyElectricCost.toFixed(2)}</div>
+              <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#f87171' }}>-${monthlyElectricCost.toFixed(2)}</div>
             </div>
             <div>
-              <div style={{ fontSize: '.75rem', color: 'var(--muted)', fontWeight: 600 }}>POWER CONSUMPTION</div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text)' }}>{(monthlyKwh).toFixed(1)} kWh/mo</div>
+              <div style={{ fontSize: '.75rem', color: 'var(--muted)', fontWeight: 600 }}>EST. PAYBACK HORIZON</div>
+              <div style={{ fontSize: '1.2rem', fontWeight: 800, color: paybackMonths ? 'var(--text)' : 'var(--danger)' }}>
+                {paybackMonths ? `${paybackMonths.toFixed(1)} mo` : 'N/A'}
+              </div>
             </div>
             <div>
-              <div style={{ fontSize: '.75rem', color: 'var(--muted)', fontWeight: 600 }}>EFFICIENCY MULTIPLIER</div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--accent)' }}>{efficiencyRatio}x</div>
+              <div style={{ fontSize: '.75rem', color: 'var(--muted)', fontWeight: 600 }}>POWER / EFFICIENCY</div>
+              <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--accent)' }}>
+                {monthlyKwh.toFixed(0)} kWh ({efficiencyRatio}x)
+              </div>
             </div>
           </div>
 
           <div style={{ fontSize: '.75rem', color: 'var(--muted)', lineHeight: 1.4 }}>
-            * Educational simulation only. DePIN token rewards vary by network epoch, geographical IP verification, and active compute tenancy.
+            * Educational simulation only—not financial advice. Actual DePIN rewards fluctuate with token price, job utilization, regional latency, and hardware depreciation.
           </div>
         </div>
       </div>

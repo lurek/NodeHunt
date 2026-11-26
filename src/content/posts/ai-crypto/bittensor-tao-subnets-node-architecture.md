@@ -21,7 +21,7 @@ seo:
 sources:
   - { label: 'Bittensor Official Documentation', url: 'https://docs.bittensor.com/' }
   - { label: 'Bittensor Foundation GitHub', url: 'https://github.com/opentensor/bittensor' }
-relatedSlugs: [ai-crypto-trends, decentralized-ai-compute-nodes, web3-infrastructure-explained]
+relatedSlugs: [ai-crypto-infrastructure-trends, decentralized-ai-compute-nodes, web3-infrastructure-explained]
 ---
 
 Artificial intelligence development in traditional Big Tech is heavily siloed. Proprietary frontier models like OpenAI’s GPT-4, Google’s Gemini, and Anthropic’s Claude reside behind corporate API gateways, with training data and architectural nuances kept secret. **Bittensor (TAO)** takes a fundamentally different path: it constructs an open, decentralized commodity market for machine intelligence, where autonomous AI models continuously evaluate and compensate one another on a global cryptographic ledger.
@@ -30,7 +30,7 @@ Central to Bittensor’s ecosystem is the **Subnet** system. Subnets are special
 
 In this architectural guide, we dissect the inner workings of Bittensor subnets, explain how miners and validators communicate under **Yuma Consensus**, and provide technical guidance for operating TAO nodes.
 
-To understand macro movements in decentralized intelligence, explore our comprehensive breakdown of [AI and crypto trends](/articles/ai-crypto-trends/) and our technical analysis of [decentralized AI compute nodes](/articles/decentralized-ai-compute-nodes/).
+To understand macro movements in decentralized intelligence, explore our comprehensive breakdown of [AI and crypto trends](/articles/ai-crypto-infrastructure-trends/) and our technical analysis of [decentralized AI compute nodes](/articles/decentralized-ai-compute-nodes/).
 
 ## The Anatomy of Bittensor: Subtensor, Miners, and Validators
 

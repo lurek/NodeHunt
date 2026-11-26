@@ -4,12 +4,18 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-const site = process.env.PUBLIC_SITE_URL || 'https://nodehunt.example';
+const site = process.env.PUBLIC_SITE_URL || 'https://nodehunt.pages.dev';
 
 export default defineConfig({
   site,
   output: 'static',
-  integrations: [react(), mdx(), sitemap()],
+  integrations: [
+    react(),
+    mdx(),
+    sitemap({
+      filter: (page) => !page.includes('/admin') && !page.includes('/search'),
+    }),
+  ],
   image: {
     remotePatterns: [
       { protocol: 'https', hostname: 'images.unsplash.com' },

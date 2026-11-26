@@ -139,4 +139,4 @@ Monad represents a crucial evolution in the blockchain scaling landscape. Rather
 
 For node operators, running a Monad node offers hands-on experience with modern systems engineering—from Linux kernel I/O optimizations to parallel multi-core scheduling.
 
-To continue enhancing your node infrastructure knowledge, read our deep dive on [Filecoin decentralized storage nodes](/articles/filecoin-decentralized-storage-nodes/) and our manual on [Ethereum validator staking](/articles/ethereum-validator-staking-guide/).
+To continue enhancing your node infrastructure knowledge, read our deep dive on [Filecoin decentralized storage nodes](/articles/filecoin-decentralized-storage-nodes/) and our manual on [Ethereum validator staking](/articles/how-to-run-an-ethereum-validator-guide/).

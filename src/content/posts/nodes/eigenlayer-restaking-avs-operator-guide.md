@@ -21,7 +21,7 @@ seo:
 sources:
   - { label: 'EigenLayer Official Documentation', url: 'https://docs.eigenlayer.xyz/' }
   - { label: 'Ethereum Foundation Staking Specs', url: 'https://ethereum.org/en/developers/docs/consensus-mechanisms/pos/' }
-relatedSlugs: [ethereum-validator-staking-guide, beginners-guide-to-running-nodes, rpc-nodes-blockchain-infrastructure]
+relatedSlugs: [how-to-run-an-ethereum-validator-guide, beginners-guide-to-running-nodes, rpc-nodes-blockchain-infrastructure]
 ---
 
 Ethereum’s Proof of Stake consensus mechanism secures tens of billions of dollars in staked capital across thousands of independent validators. While this capital creates unprecedented economic security for Layer 1 settlement, new decentralized protocols—such as cross-chain bridges, decentralized oracles, zero-knowledge provers, and data availability layers—have historically had to bootstrap their own independent consensus networks from scratch.
@@ -30,7 +30,7 @@ Ethereum’s Proof of Stake consensus mechanism secures tens of billions of doll
 
 In this operator guide, we analyze the architectural mechanics of EigenLayer, explain how AVS client containers communicate with the protocol, and outline operational requirements for running an enterprise restaking node.
 
-For foundational knowledge on Ethereum consensus and validator clients, review our guide on [Ethereum validator staking setup](/articles/ethereum-validator-staking-guide/) and our overview of [blockchain node fundamentals](/articles/beginners-guide-to-running-nodes/).
+For foundational knowledge on Ethereum consensus and validator clients, review our guide on [Ethereum validator staking setup](/articles/how-to-run-an-ethereum-validator-guide/) and our overview of [blockchain node fundamentals](/articles/beginners-guide-to-running-nodes/).
 
 ## The Core Concept: Pooled Security and Dual Staking
 

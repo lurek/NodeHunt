@@ -22,7 +22,7 @@ sources:
   - { label: 'Grass Network Documentation', url: 'https://docs.getgrass.io/' }
   - { label: 'Dawn Internet Technical Whitepaper', url: 'https://dawninternet.com/' }
   - { label: 'Nodepay Developer Resources', url: 'https://nodepay.ai/' }
-relatedSlugs: [what-is-grass, what-is-dawn, nodepay-tutorial, best-depin-projects]
+relatedSlugs: [what-is-grass, what-is-dawn, nodepay-tutorial, how-to-research-depin-projects]
 ---
 
 In earlier crypto cycles, qualifying for major airdrops revolved around simple on-chain interactions: bridging liquidity, swapping tokens on decentralized exchanges (DEXs), and minting testnet NFTs. However, as automated Sybil bot networks flooded these protocols, foundation teams shifted their token distribution criteria.
